@@ -1,0 +1,59 @@
+name: Update Creeper Confetti Downloads
+
+on:
+  schedule:
+    - cron: '0 6 * * *' # Daily at 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-readme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch download count and update README
+        env:
+          CF_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
+        run: |
+          python3 - << 'EOF'
+          import json, os, re, urllib.request
+
+          req = urllib.request.Request(
+              "https://api.curseforge.com/v1/mods/222548",
+              headers={
+                  "x-api-key": os.environ["CF_API_KEY"],
+                  "Accept": "application/json",
+                  "User-Agent": "SR2610-Readme-Updater/1.0",
+              },
+          )
+          with urllib.request.urlopen(req) as resp:
+              count = json.loads(resp.read())["data"]["downloadCount"]
+
+          # Use f"{count:,}" for exact numbers (e.g. 13,574,205)
+          formatted = f"{count / 1_000_000:.1f}M+"
+
+          with open("README.md", "r", encoding="utf-8") as f:
+              content = f.read()
+
+          updated = re.sub(
+              r"(<!-- CF_DOWNLOADS_START -->).*?(<!-- CF_DOWNLOADS_END -->)",
+              rf"\g<1>{formatted}\g<2>",
+              content,
+              flags=re.DOTALL,
+          )
+
+          with open("README.md", "w", encoding="utf-8") as f:
+              f.write(updated)
+          EOF
+
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --quiet && exit 0
+          git add README.md
+          git commit -m "chore: update Creeper Confetti download count"
+          git push
