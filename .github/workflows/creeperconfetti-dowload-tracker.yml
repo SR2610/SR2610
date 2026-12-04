@@ -15,33 +15,27 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Fetch download count and update README
-        env:
-          CF_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
         run: |
-          if [ -z "$CF_API_KEY" ]; then
-            echo "Error: CURSEFORGE_API_KEY secret is empty or not set."
-            exit 1
-          fi
-
-          KEY=$(printf '%s' "$CF_API_KEY" | tr -d '[:space:]')
-          echo "Key length: ${#KEY}"
-
-          HTTP_CODE=$(curl -sS -o response.json -w "%{http_code}" \
-            -H "x-api-key: $KEY" \
-            -H "Accept: application/json" \
-            "https://api.curseforge.com/v1/mods/222548")
-
-          if [ "$HTTP_CODE" -ne 200 ]; then
-            echo "CurseForge API returned HTTP $HTTP_CODE:"
-            cat response.json
-            exit 1
-          fi
-
           python3 - << 'EOF'
-          import json, re
+          import json, re, time, urllib.request
 
-          with open("response.json", "r", encoding="utf-8") as f:
-              count = json.load(f)["data"]["downloadCount"]
+          url = "https://api.cfwidget.com/222548"
+          req = urllib.request.Request(
+              url,
+              headers={"User-Agent": "SR2610-Readme-Updater/1.0"},
+          )
+
+          # cfwidget occasionally returns 202 while refreshing its cache
+          for attempt in range(3):
+              with urllib.request.urlopen(req) as resp:
+                  if resp.status == 200:
+                      data = json.loads(resp.read())
+                      break
+              time.sleep(5)
+          else:
+              raise RuntimeError("cfwidget did not return HTTP 200 after retries")
+
+          count = data["downloads"]["total"]
 
           # Use f"{count:,}" for exact numbers (e.g. 13,574,205)
           formatted = f"{count / 1_000_000:.1f}M+"
@@ -59,8 +53,6 @@ jobs:
           with open("README.md", "w", encoding="utf-8") as f:
               f.write(updated)
           EOF
-
-          rm -f response.json
 
       - name: Commit if changed
         run: |
