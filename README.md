@@ -13,7 +13,7 @@ Outside of work, I make games in Unity, design 3D-printed camera rigs, shoot on 
 - **Home Planet** — Earth observation and climate exhibition at the National Space Centre, featuring an interactive floor projection and touchscreen satellite/orbit interactives.
 
 #### Games & Mods
-- **[Creeper Confetti](https://github.com/SR2610/Creeper-Confetti)** — Minecraft mod replacing creeper explosions with harmless confetti. Maintained since 2014 (<!-- CF_DOWNLOADS_START -->13.5M+<!-- CF_DOWNLOADS_END --> downloads on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/creeper-confetti)).
+- **[Creeper Confetti](https://github.com/SR2610/Creeper-Confetti)** — Minecraft mod replacing creeper explosions with harmless confetti. Maintained since 2014 (<!-- CF_DOWNLOADS_START -->13.6M+<!-- CF_DOWNLOADS_END --> downloads on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/creeper-confetti)).
 - **[Moneta](https://sr2610.itch.io/moneta)** — Haunted arcade coin-pusher strategy game built in Unity for GMTK Game Jam 2024, where players spend tickets on special coins and customizable machine pins.
 - **[Kiss My Putt](https://sr26.io/projects/kiss-my-putt/)** — Bullet-hell survival game built for GMTK Game Jam 2023 where you play as a golf hole dodging waves of golf balls.
 
