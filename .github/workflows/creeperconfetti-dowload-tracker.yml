@@ -18,19 +18,30 @@ jobs:
         env:
           CF_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
         run: |
-          python3 - << 'EOF'
-          import json, os, re, urllib.request
+          if [ -z "$CF_API_KEY" ]; then
+            echo "Error: CURSEFORGE_API_KEY secret is empty or not set."
+            exit 1
+          fi
 
-          req = urllib.request.Request(
-              "https://api.curseforge.com/v1/mods/222548",
-              headers={
-                  "x-api-key": os.environ["CF_API_KEY"],
-                  "Accept": "application/json",
-                  "User-Agent": "SR2610-Readme-Updater/1.0",
-              },
-          )
-          with urllib.request.urlopen(req) as resp:
-              count = json.loads(resp.read())["data"]["downloadCount"]
+          KEY=$(printf '%s' "$CF_API_KEY" | tr -d '[:space:]')
+          echo "Key length: ${#KEY}"
+
+          HTTP_CODE=$(curl -sS -o response.json -w "%{http_code}" \
+            -H "x-api-key: $KEY" \
+            -H "Accept: application/json" \
+            "https://api.curseforge.com/v1/mods/222548")
+
+          if [ "$HTTP_CODE" -ne 200 ]; then
+            echo "CurseForge API returned HTTP $HTTP_CODE:"
+            cat response.json
+            exit 1
+          fi
+
+          python3 - << 'EOF'
+          import json, re
+
+          with open("response.json", "r", encoding="utf-8") as f:
+              count = json.load(f)["data"]["downloadCount"]
 
           # Use f"{count:,}" for exact numbers (e.g. 13,574,205)
           formatted = f"{count / 1_000_000:.1f}M+"
@@ -48,6 +59,8 @@ jobs:
           with open("README.md", "w", encoding="utf-8") as f:
               f.write(updated)
           EOF
+
+          rm -f response.json
 
       - name: Commit if changed
         run: |
